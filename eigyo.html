@@ -1202,6 +1202,39 @@
   .readout-value { font-size: 44px; }
   .readout-sub { font-size: 13px; }
   details.card:not([open]) { border: 1px solid var(--line) !important; }
+  /* 作業員の種類の切り替えと「?」 */
+  .crew-seg { display: flex; width: 100%; margin-top: 12px; }
+  .crew-seg button { flex: 1; min-height: 40px; font-weight: 700; }
+  .crew-seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .qbtn { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-2); font-weight: 700; font-size: 15px; line-height: 1; cursor: pointer; margin-left: 8px; }
+  .site-help.show { display: block; background: var(--surface-2); border-radius: 10px; padding: 8px 12px; font-size: 14px; color: var(--ink-2); }
+  .voice-hint { display: none; }
+  /* 現場の場所 */
+  .siteloc { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+  .siteloc.miss { background: var(--amber-soft); border-color: transparent; color: var(--amber); }
+  .siteloc-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; display: block; }
+  .siteloc-t { flex: 1; min-width: 0; line-height: 1.4; }
+  .siteloc-t b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+  .siteloc-t small { font-size: 12.5px; color: var(--ink-2); }
+  .siteloc.miss .siteloc-t small { color: inherit; }
+  .siteloc .btn { flex: none; min-height: 42px; }
+  .sl-ov { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+  .sl-sheet { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 20px 20px 0 0; padding: 18px calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 12px; }
+  .sl-title { margin: 0; font-size: 19px; }
+  .sl-lead { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .sl-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sl-ways button { text-align: left; min-height: 64px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface); cursor: pointer; display: flex; flex-direction: column; justify-content: center; }
+  .sl-ways button:active { background: var(--accent-soft); }
+  .sl-ways b { font-size: 16px; }
+  .sl-ways small { font-size: 12px; color: var(--ink-2); line-height: 1.35; }
+  .sl-plus { display: flex; flex-direction: column; gap: 8px; }
+  .sl-row { display: flex; gap: 8px; }
+  .sl-row input { flex: 1; min-width: 0; min-height: 46px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); }
+  .sl-note { margin: 0; font-size: 14px; }
+  .sl-note:empty { display: none; }
+  .sl-note.err { color: var(--amber); font-weight: 700; }
+  .sl-acts { display: flex; gap: 8px; justify-content: flex-end; }
+  .mapmodal { z-index: 58; }
   /* 打刻した直後の全画面のお知らせ */
   .done-ov { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); text-align: center; padding: 24px; }
   .done-ov[data-kind="out"] { background: var(--out); color: var(--on-out); }
@@ -1284,10 +1317,16 @@
           <div class="site-head">
             <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/></svg></span><label class="site-label" for="place" id="siteLabel">今日の訪問先</label>
             <span class="site-state" id="siteState">未入力</span>
+            <button type="button" class="qbtn" id="siteQ" aria-controls="siteHelp" aria-expanded="false" aria-label="説明を見る">?</button>
           </div>
           <input type="text" id="place" placeholder="訪問先名を入力（例: ○○商事 本社）" maxlength="40" autocomplete="off">
           <div class="site-recent" id="siteRecent"></div>
           <p class="site-help" id="siteHelp">出勤前でも勤務中でも入力・変更できます。入力しなくても打刻はできます。</p>
+          <div class="siteloc" id="siteLoc" hidden>
+            <span class="siteloc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+            <span class="siteloc-t"><b id="siteLocMain"></b><small id="siteLocSub"></small></span>
+            <button type="button" class="btn" id="siteLocBtn">場所を登録</button>
+          </div>
         </div>
 
         <button class="key" id="key" data-kind="in">
@@ -1326,6 +1365,7 @@
           <input type="text" id="task" maxlength="120" placeholder="例: 新規提案 見積提出 打合せ" autocomplete="off">
         </label>
         <div class="site-recent" id="taskRecent"></div>
+        <div class="seg crew-seg" id="crewSeg" role="group" aria-label="追加する人の種類" hidden></div>
         <div id="crewOwn" class="crew"></div>
         <div id="crewHelp" class="crew"></div>
         <div id="crewOut" class="crew"></div>
@@ -1514,6 +1554,24 @@
       <button type="button" data-view="log"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/></svg>記録<i class="tab-badge" id="logBadge" hidden></i></button>
       <button type="button" data-view="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>設定</button>
     </nav>
+  </div>
+  <div class="sl-ov" id="slOv" hidden>
+    <div class="sl-sheet" role="dialog" aria-labelledby="slTitle">
+      <h3 class="sl-title" id="slTitle"></h3>
+      <p class="sl-lead">一度登録すれば、この訪問先で打刻するたびに自動で場所が付きます。</p>
+      <div class="sl-ways">
+        <button type="button" data-way="here"><b>今いる場所</b><small>訪問先に着いているとき</small></button>
+        <button type="button" data-way="addr"><b>住所で探す</b><small>離れた場所からでも</small></button>
+        <button type="button" data-way="map"><b>地図で選ぶ</b><small>地図をタップして指定</small></button>
+        <button type="button" data-way="plus"><b>Plus Code</b><small>「FJ4G+2V 横浜市」など</small></button>
+      </div>
+      <div class="sl-plus" id="slPlus" hidden>
+        <p class="sl-lead">Googleマップで場所を長押しすると出る「FJ4G+2V 横浜市」のような記号を貼り付けてください。</p>
+        <div class="sl-row"><input type="text" id="slPlusIn" placeholder="例: FJ4G+2V 横浜市" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-primary" id="slPlusGo">読み取る</button></div>
+      </div>
+      <p class="sl-note" id="slNote" role="status"></p>
+      <div class="sl-acts"><button type="button" class="btn" id="slClear" hidden>登録を消す</button><button type="button" class="btn" id="slClose">閉じる</button></div>
+    </div>
   </div>
   <div class="done-ov" id="doneOv" role="alertdialog" aria-labelledby="doneTitle" hidden>
     <div class="done-in">
@@ -1918,8 +1976,8 @@
       var hit = name ? placeLocation(name) : null;
       if (hit) {
         stLoc = hit.loc;
-        stLocSrc = "過去の記録（" + hit.date.slice(5).replace("-", "/") + "）から";
-        msg = "「" + name + "」で前に打刻した位置（" + hit.date.slice(5).replace("-", "/") + "）を使います。";
+        stLocSrc = hitSrc(hit);
+        msg = hit.reg ? "「" + name + "」に登録した場所を使います。" : "「" + name + "」で前に打刻した位置（" + hit.date.slice(5).replace("-", "/") + "）を使います。";
       } else {
         stLoc = null;
         err = true;
@@ -2128,6 +2186,11 @@
       target = { id: createRecord(rec0), field: "inLoc" };
     }
     undo.id = target.id;
+    var slName = act ? (act.place || $("place").value.trim()) : $("place").value.trim();
+    if (slName && sites[slName] && sites[slName].loc) {
+      var slRec = records.filter(function (x) { return x.id === target.id; })[0];
+      if (slRec && !slRec.siteLoc) patchRecord(target.id, { siteLoc: sites[slName].loc });
+    }
     showBar((act ? "退勤" : "出勤") + " " + clockOf(now) + (now > Date.now() + 60000 ? "（予定）" : "") + " を記録しました。", undo);
     showDone(act ? "out" : "in", now, act ? (act.place || $("place").value.trim()) : $("place").value.trim(), typed);
     /* 次の打刻はまた「押した時刻」に戻す */
@@ -2158,6 +2221,109 @@
       render();
       promptAlc(target.field === "outLoc");
     });
+  }
+
+  /* ---------- 現場の場所の登録（今いる場所・住所・地図・Plus Code） ----------
+     一度登録した場所は、その現場名で打刻するたびに記録（siteLoc）に付く。 */
+  var LS_SITES = "eigyo-timecard-sites-v1";
+  var sites = readLS(LS_SITES, {}) || {};
+  function hitSrc(hit) { return hit.reg ? "登録した場所から" : "過去の記録（" + hit.date.slice(5).replace("-", "/") + "）から"; }
+  function slName() { var act = activeRecord(); return $("place").value.trim() || (act && act.place) || ""; }
+  function renderSiteLoc() {
+    var n = slName(), row = $("siteLoc");
+    row.hidden = !n;
+    if (!n) return;
+    var s = sites[n];
+    row.classList.toggle("miss", !s);
+    $("siteLocMain").textContent = s ? (s.label || (s.loc.lat + ", " + s.loc.lng)) : "この訪問先の場所は未登録です";
+    $("siteLocSub").textContent = s ? s.src : "登録すると、打刻に訪問先の場所が付きます";
+    $("siteLocBtn").textContent = s ? "変える" : "場所を登録";
+  }
+  function slSave(loc, src, label) {
+    var n = slName();
+    if (!n || !loc) return;
+    sites[n] = { loc: { lat: +(+loc.lat).toFixed(6), lng: +(+loc.lng).toFixed(6) }, src: src, label: label || "", at: Date.now() };
+    writeLS(LS_SITES, sites);
+    var act = activeRecord();
+    if (act && (act.place || "").trim() === n && !act.siteLoc) patchRecord(act.id, { siteLoc: sites[n].loc });
+    $("slOv").hidden = true;
+    render();
+    showBar("「" + n + "」の場所を登録しました。", null);
+  }
+  function openSl() {
+    var n = slName();
+    if (!n) return;
+    $("slTitle").textContent = "「" + n + "」の場所";
+    $("slPlus").hidden = true;
+    $("slPlusIn").value = "";
+    $("slNote").textContent = sites[n] ? "今の登録: " + (sites[n].label || sites[n].loc.lat + ", " + sites[n].loc.lng) + "（" + sites[n].src + "）" : "";
+    $("slNote").classList.remove("err");
+    $("slClear").hidden = !sites[n];
+    $("slOv").hidden = false;
+  }
+  function slWay(way) {
+    var n = slName();
+    $("slNote").classList.remove("err");
+    if (way === "here") {
+      $("slNote").textContent = "今の位置を調べています…";
+      getLocation().then(function (loc) {
+        if (!loc) { $("slNote").textContent = geoDetail || "位置を取れませんでした。住所か地図で登録してください。"; $("slNote").classList.add("err"); return; }
+        slSave(loc, "訪問先で今いる場所から登録");
+      });
+    } else if (way === "addr" || way === "map") {
+      $("slOv").hidden = true;
+      openMapPicker(sites[n] ? sites[n].loc : null, function (loc) {
+        $("slOv").hidden = false;
+        slSave(loc, way === "addr" ? "住所から登録" : "地図から登録", way === "addr" ? ($("mapQuery").value.trim() || "") : "");
+      });
+      if (way === "addr") { $("mapQuery").value = n; setTimeout(function () { try { $("mapQuery").focus(); } catch (e) {} }, 50); }
+    } else if (way === "plus") {
+      $("slPlus").hidden = false;
+      $("slNote").textContent = "";
+      setTimeout(function () { try { $("slPlusIn").focus(); } catch (e) {} }, 50);
+    }
+  }
+
+  /* Plus Code（Open Location Code）。長いコードはそのまま、短いコードは後ろの地名を住所検索して補う。 */
+  var OLC = "23456789CFGHJMPQRVWX";
+  function olcDecode(code) {
+    var c = code.replace("+", "").replace(/0+$/, "");
+    var lat = -90, lng = -180, r = 20, n = Math.min(10, c.length);
+    for (var i = 0; i < n; i += 2) {
+      lat += OLC.indexOf(c[i]) * r; lng += OLC.indexOf(c[i + 1]) * r;
+      if (i + 2 < n) r /= 20;
+    }
+    var rl = r, rg = r;
+    for (var j = 10; j < c.length; j++) { var v = OLC.indexOf(c[j]); rl /= 5; rg /= 4; lat += Math.floor(v / 4) * rl; lng += (v % 4) * rg; }
+    return { lat: lat + rl / 2, lng: lng + rg / 2 };
+  }
+  function olcRecover(short, ref) {
+    var sep = short.indexOf("+"), pad = 8 - sep, res = Math.pow(20, 2 - pad / 2), half = res / 2;
+    var la = Math.floor((ref.lat + 90) / res) * res + 1e-9, lo = Math.floor((ref.lng + 180) / res) * res + 1e-9, pre = "", rr = 20;
+    for (var i = 0; i < pad / 2; i++) { var a = Math.floor(la / rr), b = Math.floor(lo / rr); pre += OLC[a] + OLC[b]; la -= a * rr; lo -= b * rr; rr /= 20; }
+    var p = olcDecode(pre + short);
+    if (ref.lat + half < p.lat) p.lat -= res; else if (ref.lat - half > p.lat) p.lat += res;
+    if (ref.lng + half < p.lng) p.lng -= res; else if (ref.lng - half > p.lng) p.lng += res;
+    return p;
+  }
+  function readPlusCode() {
+    var raw = $("slPlusIn").value.trim().toUpperCase().replace(/[＋]/g, "+").replace(/\u3000/g, " ");
+    var note = $("slNote");
+    note.classList.remove("err");
+    var m = raw.match(/^([23456789CFGHJMPQRVWX0]{2,8})\+([23456789CFGHJMPQRVWX]{0,7})\s*,?\s*(.*)$/);
+    if (!m || (m[1].length !== 8 && (m[1].length % 2 || m[2].length < 2))) { note.textContent = "記号の形が違うようです。「+」を含めて貼り付けてください。"; note.classList.add("err"); return; }
+    var code = m[1] + "+" + m[2], place = $("slPlusIn").value.trim().replace(/^\S+\s*,?\s*/, "");
+    if (m[1].length === 8) { slSave(olcDecode(code), "Plus Code " + code + " から登録", code); return; }
+    if (!place) { note.textContent = "短い記号なので、後ろに市区町村名を付けてください（例: FJ4G+2V 横浜市）。"; note.classList.add("err"); return; }
+    note.textContent = "「" + place + "」の場所を調べています…";
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&countrycodes=jp&q=" + encodeURIComponent(place))
+      .then(function (r) { return r.json(); })
+      .then(function (list) {
+        if (!list || !list[0]) { note.textContent = "「" + place + "」が見つかりませんでした。長い記号（例: 8Q7XFJ4G+2V）を使うか、地図で登録してください。"; note.classList.add("err"); return; }
+        var p = olcRecover(code, { lat: +list[0].lat, lng: +list[0].lon });
+        slSave(p, "Plus Code " + code + " " + place + " から登録", code + " " + place);
+      })
+      .catch(function () { note.textContent = "通信できませんでした。長い記号（例: 8Q7XFJ4G+2V）なら通信なしで読めます。"; note.classList.add("err"); });
   }
 
   /* ---------- 打刻した直後に、画面全体で「出勤しました 7:58」と知らせる ---------- */
@@ -2389,7 +2555,7 @@
     pendingRender = false;
     renderGate();
     renderView();
-    if (meName) { renderPunch(); renderSetTime(); renderSite(); renderCrew(); renderTrip(); renderToday(); renderSummaries(); renderPlanSum(); }
+    if (meName) { renderPunch(); renderSetTime(); renderSite(); renderSiteLoc(); renderCrew(); renderTrip(); renderToday(); renderSummaries(); renderPlanSum(); }
     renderPlanInbox();
     renderForgot();
     renderNear();
@@ -3122,7 +3288,7 @@
             "」の位置は、ほかの記録にもありません。地図から指定してください。";
           return;
         }
-        setRecordLoc(id, hit.loc, "過去の記録（" + hit.date.slice(5).replace("-", "/") + "）から");
+        setRecordLoc(id, hit.loc, hitSrc(hit));
       });
     });
 
@@ -3488,6 +3654,7 @@
 
   /* ---------- 業務内容と同行者（自社・応援・外注） ----------
      応援や外注の方は打刻しない。自分の記録に「誰が入ったか」を残す。 */
+  var crewKind = "own";
   var CREW = {
     own: { label: "同行者（自社）", box: "crewOwn", co: false, ph: "例: 森本" },
     help: { label: "同行者（応援）", box: "crewHelp", co: true, ph: "例: 村上" },
@@ -3805,15 +3972,26 @@
     if (document.activeElement !== $("task")) $("task").value = sessionTask(target);
     renderTaskRecent(target);
 
+    /* 自社・応援・外注は切り替え式。選んだ種類だけ入力欄を出し、
+       ほかの種類は入っている人と「よく一緒の方」だけを出す */
+    var seg = $("crewSeg");
+    seg.hidden = !target;
+    seg.innerHTML = Object.keys(CREW).map(function (k) {
+      return '<button type="button" data-ck="' + k + '" aria-pressed="' + (k === crewKind) + '">' + CREW[k].label.replace(/^.*（|）$/g, "") + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(seg.querySelectorAll("[data-ck]"), function (b) {
+      b.addEventListener("click", function () { crewKind = b.getAttribute("data-ck"); render(); });
+    });
     Object.keys(CREW).forEach(function (kind) {
       var spec = CREW[kind];
       var list = sessionCrew(target, kind);
       var box = $(spec.box);
       if (!target) {
-        box.innerHTML = '<span class="crew-label">' + spec.label + "</span>" +
-          '<p class="gps-note" style="margin:0">出勤を押すと入力できます。</p>';
+        box.hidden = kind !== "own";
+        box.innerHTML = '<p class="gps-note" style="margin:0">出勤を押すと、ここに' + spec.label.replace(/（.*$/, "") + "を入れられます。</p>";
         return;
       }
+      var picked = kind === crewKind;
       box.innerHTML = '<span class="crew-label">' + spec.label + "</span>" +
         '<div class="crew-chips">' + list.map(function (p, i) {
           return '<span class="crew-chip" data-kind="' + kind + '">' +
@@ -3830,6 +4008,8 @@
         return !list.some(function (x) { return sameCrew(x, p); });
       });
       var rbox = box.querySelector(".crew-recent");
+      box.hidden = !picked && !list.length && !recents.length;
+      box.querySelector(".crew-add").hidden = !picked;
       rbox.innerHTML = recents.length
         ? '<span class="rc-label">よく一緒の方</span>' + recents.map(function (p, i) {
             return '<button class="rc" data-add="' + i + '">' + esc(crewText(p)) + "</button>";
@@ -4140,6 +4320,7 @@
   function placeLocation(name, excludeId) {
     var key = (name || "").trim();
     if (!key) return null;
+    if (sites[key] && sites[key].loc) return { loc: sites[key].loc, date: "", reg: true };
     var hit = null;
     records.slice().sort(function (a, b) { return b.inAt - a.inAt; }).some(function (r) {
       if (r.id === excludeId) return false;
@@ -4283,7 +4464,7 @@
       var hit = placeLocation(name);
       if (hit) {
         manualLoc = hit.loc;
-        manualLocSrc = "過去の記録（" + hit.date.slice(5).replace("-", "/") + "）から";
+        manualLocSrc = hitSrc(hit);
       }
     }
     var state = manualLoc
@@ -5758,6 +5939,28 @@
     $("geoChip").setAttribute("aria-expanded", geoOpen && box.textContent ? "true" : "false");
   });
   $("doneOk").addEventListener("click", hideDone);
+  $("siteLocBtn").addEventListener("click", openSl);
+  $("siteQ").addEventListener("click", function () {
+    var h = $("siteHelp"), open = !h.classList.contains("show");
+    h.classList.toggle("show", open);
+    $("siteQ").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  /* 現場名の入力中に押しても、入力欄が閉じて画面がずれる前に押せるようにする */
+  $("siteLocBtn").addEventListener("pointerdown", function (e) { e.preventDefault(); });
+  $("place").addEventListener("input", renderSiteLoc);
+  Array.prototype.forEach.call($("slOv").querySelectorAll("[data-way]"), function (b) {
+    b.addEventListener("click", function () { slWay(b.getAttribute("data-way")); });
+  });
+  $("slPlusGo").addEventListener("click", readPlusCode);
+  $("slPlusIn").addEventListener("keydown", function (e) { if (e.key === "Enter") readPlusCode(); });
+  $("slClose").addEventListener("click", function () { $("slOv").hidden = true; });
+  $("slOv").addEventListener("click", function (e) { if (e.target === $("slOv")) $("slOv").hidden = true; });
+  $("slClear").addEventListener("click", function () {
+    var n = slName();
+    if (n && sites[n]) { delete sites[n]; writeLS(LS_SITES, sites); }
+    $("slOv").hidden = true;
+    render();
+  });
   $("doneUndo").addEventListener("click", function () { hideDone(); undoPunch(); });
   $("doneOv").addEventListener("click", function (e) { if (e.target === $("doneOv")) hideDone(); });
   window.addEventListener("resize", fitDock);
@@ -5918,7 +6121,7 @@
   function backupText() {
     return JSON.stringify({
       app: BK_APP, version: 1, savedAt: Date.now(), name: meName,
-      records: records, trips: trips, bases: bases, manager: manager, lastExportAt: lastExportAt
+      records: records, trips: trips, bases: bases, sites: sites, manager: manager, lastExportAt: lastExportAt
     });
   }
   function backupFile() {
@@ -6015,6 +6218,8 @@
       });
     });
     Object.keys(obj.bases || {}).forEach(function (k) { if (!bases[k]) bases[k] = obj.bases[k]; });
+    Object.keys(obj.sites || {}).forEach(function (k) { if (!sites[k]) sites[k] = obj.sites[k]; });
+    writeLS(LS_SITES, sites);
     if (!manager && obj.manager) manager = obj.manager;
     if (!meName && obj.name) meName = obj.name;
     if ((obj.lastExportAt || 0) > lastExportAt) lastExportAt = obj.lastExportAt;
