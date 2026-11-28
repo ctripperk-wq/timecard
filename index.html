@@ -1241,6 +1241,8 @@
   .siteloc-t b { font-size: 14px; }
   .siteloc.miss .siteloc-t small { display: none; }
   .siteloc .btn { min-height: 38px; padding: 0 12px; }
+  body.typing .dock, body.typing .undo-bar { display: none !important; }
+  body.typing .wrap { padding-bottom: 40vh; }
   /* 作業員の種類の切り替えと「?」 */
   .crew-seg { display: flex; width: 100%; margin-top: 12px; }
   .crew-seg button { flex: 1; min-height: 40px; font-weight: 700; }
@@ -4033,6 +4035,8 @@
         return;
       }
       var picked = kind === crewKind;
+      /* 選んだ種類の欄を切り替えのすぐ下に置き、入力欄が画面の下に隠れないようにする */
+      if (picked && seg.nextElementSibling !== box) seg.parentNode.insertBefore(box, seg.nextElementSibling);
       box.innerHTML = '<span class="crew-label">' + spec.label + "</span>" +
         '<div class="crew-chips">' + list.map(function (p, i) {
           return '<span class="crew-chip" data-kind="' + kind + '">' +
@@ -5990,6 +5994,19 @@
     if (gd && pc) pc.insertBefore(gd, pc.firstChild);
   })();
   $("siteLocBtn").addEventListener("click", openSl);
+  /* 文字を入力している間（キーボードが出ている間）は、画面下の打刻ボタンとタブを隠して入力欄を見えるようにする */
+  document.addEventListener("focusin", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(button|checkbox|radio|file|submit)$/i.test(t.type))) && !$("dock").contains(t) && t.id !== "place" && t.id !== "newName") {
+      document.body.classList.add("typing");
+    }
+  });
+  document.addEventListener("focusout", function () {
+    setTimeout(function () {
+      var a = document.activeElement;
+      if (!a || !(a.tagName === "INPUT" || a.tagName === "TEXTAREA")) document.body.classList.remove("typing");
+    }, 80);
+  });
   $("siteQ").addEventListener("click", function () {
     var h = $("siteHelp"), open = !h.classList.contains("show");
     h.classList.toggle("show", open);
