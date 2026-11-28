@@ -1094,6 +1094,197 @@
   }
   .gotomerge a::before { content: "▸"; }
   .gotomerge a:hover { background: var(--accent); color: var(--on-accent); }
+
+  /* =========================================================
+     新デザイン（2026-11）：深緑×山吹。色の意味は 緑=出勤 / 赤=退勤 / 黄=要確認 に絞る
+     ========================================================= */
+  :root { --brand: #1B6152; --brand-deep: #0E3B31; --hi: #E2A82B; --hi-ink: #5E430A; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --brand-deep: #0A2A23; --hi: #E2A82B; --hi-ink: #F7EBD2; } }
+  :root[data-theme="dark"] { --brand-deep: #0A2A23; --hi: #E2A82B; --hi-ink: #F7EBD2; }
+  :root { --hi-soft: color-mix(in srgb, var(--hi) 22%, var(--surface)); --tint: color-mix(in srgb, var(--brand) 8%, var(--ground)); }
+  body { background: var(--tint); font-size: 16px; }
+  .wrap { padding-top: 0; padding-bottom: calc(var(--dock-h, 150px) + 24px); }
+  body.has-dock .wrap { padding-bottom: calc(var(--dock-h, 150px) + 24px); }
+
+  /* ヘッダー：色の帯 */
+  .top {
+    margin: 0 calc(-16px - env(safe-area-inset-right)) 16px calc(-16px - env(safe-area-inset-left));
+    padding: calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 16px calc(18px + env(safe-area-inset-left));
+    background: linear-gradient(135deg, var(--brand), var(--brand-deep)); color: #fff;
+    border: 0; border-radius: 0 0 22px 22px; position: relative; overflow: hidden; align-items: center;
+  }
+  .top::after { content: ""; position: absolute; right: -46px; top: -46px; width: 170px; height: 170px; border-radius: 50%; border: 18px solid var(--hi); opacity: .25; pointer-events: none; }
+  .top > * { position: relative; z-index: 1; }
+  .brand svg circle, .brand svg path { stroke: #fff; }
+  .brand svg circle[r="1.6"] { fill: #fff; }
+  .brand-eyebrow { color: rgba(255,255,255,.65); }
+  .now-time { font-size: 30px; font-weight: 600; }
+  .now-time .sec, .now-date { color: rgba(255,255,255,.78); }
+  .me-btn { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.35); padding: 4px 12px; font-size: 13px; }
+  .view-btn { display: none !important; }
+  @media (max-width: 430px) { .top { margin-bottom: 14px; } .now-time { font-size: 26px; } .now-date { font-size: 12px; } }
+  @media (min-width: 880px) { .top { margin-left: 0; margin-right: 0; border-radius: 0 0 22px 22px; } }
+
+  /* カード：見出しに色付きアイコン、色枠はやめて白で統一 */
+  .card { box-shadow: 0 1px 0 rgba(16,30,27,.04), 0 10px 24px -18px rgba(16,30,27,.5); }
+  .ic { width: 32px; height: 32px; border-radius: 10px; display: inline-grid; place-items: center; background: var(--hi-soft); color: var(--hi-ink); flex: none; margin-right: 8px; vertical-align: middle; }
+  .ic svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .card-head { align-items: center; }
+  .card-head .card-title { display: inline-flex; align-items: center; font-size: 16px; color: var(--ink); }
+  .site-head { align-items: center; }
+  .site-label { font-size: 17px; }
+  details.card#tripCard:not([open]), details.card#todayCard:not([open]), details.card:not([open]) { background: var(--surface); }
+  details.card:not([open]) .card-title, details.card#todayCard:not([open]) .card-title { color: var(--ink); }
+  details.card#todayCard:not([open]) .sum-val, details.card#todayCard:not([open]) .sum-val b { color: var(--accent-ink); }
+  details.card#todayCard:not([open]) > summary::after { border-color: var(--accent); }
+
+  /* 現場・作業内容・作業員の候補ボタン：大きく、選んだら塗りつぶし */
+  .rc { min-height: 42px; padding: 6px 14px; font-size: 15px; font-weight: 700; border-radius: 11px; }
+  .rc[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .site-recent .rc-label { font-size: 12px; }
+
+  /* 打刻ボタンは画面下だけ。カードの中のボタンと説明は出さない */
+  #key, #hint, .settime { display: none !important; }
+  .site-help { display: none; }
+  .geo-detail { margin-top: 8px; }
+  button.chip { cursor: pointer; }
+  button.chip.has-more::after { content: "?"; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 10px; font-weight: 700; margin-left: 4px; }
+  .chip[data-geo="fail"] { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+  .chip[data-geo="fail"] .dot { background: var(--amber); }
+
+  /* 画面下：時刻の選び方 + 打刻ボタン + タブ */
+  .dock { padding: 0; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -10px 24px -18px rgba(0,0,0,.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dock-in { max-width: 560px; margin: 0 auto; padding: 10px calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 8px; max-height: 62vh; overflow-y: auto; }
+  .dock.nokey .dock-in { display: none; }
+  .dock-in { max-height: none; overflow: visible; }
+  .dock-in > * { flex-shrink: 0; }
+  .dock .settime-box { max-height: 34vh; overflow-y: auto; padding: 10px 12px; border-radius: 12px; border-width: 1px; }
+  .dock .settime-row { gap: 8px; }
+  .dock .st-quick { margin-top: 6px; }
+  .dock .st-quick .rc { min-height: 38px; padding: 4px 10px; }
+  .dock .settime-loc { margin-top: 8px; padding-top: 8px; }
+  .mode-seg { display: flex; width: 100%; }
+  .mode-seg button { flex: 1; min-height: 42px; font-weight: 700; font-size: 15px; }
+  .mode-seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .dock .settime-box { margin: 0; }
+  .dock-key { max-width: none; min-height: 72px; align-items: center; border-radius: 16px; box-shadow: 0 4px 0 var(--accent-ink); }
+  .dock-key[data-kind="out"] { box-shadow: 0 4px 0 var(--out-ink); }
+  .dock-label { font-size: 26px; letter-spacing: .25em; }
+  .dock-sub { font-size: 15px; }
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border-top: 1px solid var(--line); }
+  .tabbar button { position: relative; border: 0; background: none; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+  .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; padding: 2px 14px; border-radius: 12px; box-sizing: content-box; }
+  .tabbar button[aria-current="page"] { color: var(--accent); }
+  .tabbar button[aria-current="page"] svg { background: var(--accent-soft); }
+  .tab-badge { position: absolute; top: 6px; left: calc(50% + 10px); width: 10px; height: 10px; border-radius: 50%; background: var(--hi); border: 2px solid var(--surface); }
+
+  /* タブで出すカードを切り替える */
+  body[data-view="punch"] [data-tab]:not([data-tab="punch"]),
+  body[data-view="today"] [data-tab]:not([data-tab="today"]),
+  body[data-view="log"] [data-tab]:not([data-tab="log"]),
+  body[data-view="set"] [data-tab]:not([data-tab="set"]) { display: none !important; }
+
+  .card-head > .ic + .card-title, summary.card-head > .ic + .card-title { margin-right: auto; }
+  .card-head { justify-content: flex-start; gap: 0; flex-wrap: wrap; row-gap: 4px; }
+  .col-left, .col-right, .grid { min-width: 0; }
+  .col-left, .col-right { grid-template-columns: minmax(0, 1fr); }
+  .card { min-width: 0; }
+  .card-head .card-note { white-space: normal; }
+  .card-head > .card-note, .card-head > .sum-val { margin-left: auto; }
+  .fbtn { background: var(--surface) !important; border: 1.5px solid var(--line-strong) !important; color: var(--ink) !important; }
+  .fbtn svg { color: var(--accent); }
+  .fbtn small { color: var(--ink-2) !important; }
+  .fbtn-del svg { color: var(--out); }
+  body.has-dock .undo-bar { bottom: calc(var(--dock-h, 150px) + 8px); }
+  .site { background: var(--surface); border-color: var(--line); }
+  .site-head .site-label { margin-right: auto; color: var(--ink); }
+  .readout { padding: 12px 16px; }
+  .readout-value { font-size: 44px; }
+  .readout-sub { font-size: 13px; }
+  details.card:not([open]) { border: 1px solid var(--line) !important; }
+  /* さらに簡素に（2026-11-28） */
+  .top { padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: 12px; border-radius: 0 0 18px 18px; }
+  .top::after { display: none; }
+  .brand-eyebrow { display: none; }
+  .brand svg { width: 24px; height: 24px; }
+  .brand-name { font-size: 15px; }
+  .now-time { font-size: 24px !important; }
+  .now-time .sec { display: none; }
+  .now-date { font-size: 12px; }
+  .top-btns { margin-top: 4px; }
+  .top-btns .chip { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.35); color: #fff; font-size: 11.5px; padding: 3px 9px; }
+  .top-btns .chip[data-geo="fail"] { background: var(--amber-soft); color: var(--amber); }
+  .statusrow { display: none; }
+  .readout { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; padding: 12px 14px; background: var(--surface-2); }
+  .readout .pill { grid-column: 1; grid-row: 1; }
+  .readout-label { grid-column: 2; grid-row: 1; margin: 0; font-size: 13px; }
+  .readout-value { grid-column: 3; grid-row: 1; font-size: 32px !important; line-height: 1.1; }
+  .readout-sub { display: none; }
+  .readout .yotei { grid-column: 1 / -1; }
+  .card { padding-top: 16px; padding-bottom: 16px; }
+  #punchCard .site { margin-top: 12px; padding: 12px; }
+  .mode-seg button { min-height: 36px; font-size: 13.5px; }
+  .dock-key { min-height: 64px; }
+  .voice-btn { min-height: 38px; }
+  .ic { width: 28px; height: 28px; border-radius: 8px; }
+  .ic svg { width: 17px; height: 17px; }
+  .top-btns { flex-wrap: nowrap; }
+  .site-state { display: none; }
+  .site-label { white-space: nowrap; }
+  .top-btns .chip, .me-btn { white-space: nowrap; }
+  .top-btns .chip #geoText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .top-btns .chip::before { content: "位置情報"; order: 1; }
+  .top-btns .chip .dot { order: 0; }
+  .top-btns .chip.has-more::after { order: 2; }
+  .now-date { white-space: nowrap; }
+  .siteloc { padding: 8px 10px; }
+  .siteloc-t b { font-size: 14px; }
+  .siteloc.miss .siteloc-t small { display: none; }
+  .siteloc .btn { min-height: 38px; padding: 0 12px; }
+  /* 作業員の種類の切り替えと「?」 */
+  .crew-seg { display: flex; width: 100%; margin-top: 12px; }
+  .crew-seg button { flex: 1; min-height: 40px; font-weight: 700; }
+  .crew-seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .qbtn { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-2); font-weight: 700; font-size: 15px; line-height: 1; cursor: pointer; margin-left: 8px; }
+  .site-help.show { display: block; background: var(--surface-2); border-radius: 10px; padding: 8px 12px; font-size: 14px; color: var(--ink-2); }
+  .voice-hint { display: none; }
+  /* 現場の場所 */
+  .siteloc { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+  .siteloc.miss { background: var(--amber-soft); border-color: transparent; color: var(--amber); }
+  .siteloc-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; display: block; }
+  .siteloc-t { flex: 1; min-width: 0; line-height: 1.4; }
+  .siteloc-t b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+  .siteloc-t small { font-size: 12.5px; color: var(--ink-2); }
+  .siteloc.miss .siteloc-t small { color: inherit; }
+  .siteloc .btn { flex: none; min-height: 42px; }
+  .sl-ov { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+  .sl-sheet { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 20px 20px 0 0; padding: 18px calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 12px; }
+  .sl-title { margin: 0; font-size: 19px; }
+  .sl-lead { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .sl-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sl-ways button { text-align: left; min-height: 64px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface); cursor: pointer; display: flex; flex-direction: column; justify-content: center; }
+  .sl-ways button:active { background: var(--accent-soft); }
+  .sl-ways b { font-size: 16px; }
+  .sl-ways small { font-size: 12px; color: var(--ink-2); line-height: 1.35; }
+  .sl-plus { display: flex; flex-direction: column; gap: 8px; }
+  .sl-row { display: flex; gap: 8px; }
+  .sl-row input { flex: 1; min-width: 0; min-height: 46px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); }
+  .sl-note { margin: 0; font-size: 14px; }
+  .sl-note:empty { display: none; }
+  .sl-note.err { color: var(--amber); font-weight: 700; }
+  .sl-acts { display: flex; gap: 8px; justify-content: flex-end; }
+  .mapmodal { z-index: 58; }
+  /* 打刻した直後の全画面のお知らせ */
+  .done-ov { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); text-align: center; padding: 24px; }
+  .done-ov[data-kind="out"] { background: var(--out); color: var(--on-out); }
+  .done-mark { width: 92px; height: 92px; border-radius: 50%; border: 5px solid currentColor; display: grid; place-items: center; font-size: 52px; margin: 0 auto 14px; line-height: 1; }
+  .done-title { font-size: 32px; font-weight: 700; letter-spacing: .08em; }
+  .done-time { font-size: 56px; font-weight: 600; line-height: 1.15; margin: 4px 0; }
+  .done-sub { margin: 0 0 24px; font-size: 17px; opacity: .92; }
+  .done-acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .done-acts button { min-height: 52px; padding: 0 24px; border-radius: 14px; border: 2px solid currentColor; background: none; font-weight: 700; font-size: 17px; color: inherit; cursor: pointer; }
+  .done-acts .ok { background: var(--surface); color: var(--ink); border-color: var(--surface); }
+  @media (prefers-reduced-motion: no-preference) { .done-ov:not([hidden]) { animation: done-in .18s ease-out; } @keyframes done-in { from { opacity: 0; transform: scale(.97); } } }
 </style>
 </head>
 <body>
@@ -1122,11 +1313,11 @@
 
   <div class="grid">
     <div class="col-left">
-      <section class="card inbox" id="planInbox" hidden></section>
-      <section class="card forgot" id="forgotCard" hidden></section>
-      <section class="card inbox" id="nearCard" hidden></section>
-      <section class="card mistake" id="mistakeCard" hidden></section>
-      <div class="quick" id="closeQuick" hidden></div>
+      <section class="card inbox" id="planInbox" data-tab="punch" hidden></section>
+      <section class="card forgot" id="forgotCard" data-tab="punch" hidden></section>
+      <section class="card inbox" id="nearCard" data-tab="punch" hidden></section>
+      <section class="card mistake" id="mistakeCard" data-tab="punch" hidden></section>
+      <div class="quick" id="closeQuick" data-tab="punch" hidden></div>
       <section class="card" id="gate" hidden>
         <div class="card-head"><h2 class="card-title">はじめに</h2></div>
         <p class="gate-lead">お名前を登録してください。記録はこの端末の中だけに保存され、CSVに名前が入ります。</p>
@@ -1143,10 +1334,10 @@
         </div>
       </section>
 
-      <section class="card" id="punchCard" hidden>
+      <section class="card" id="punchCard" data-tab="punch" hidden>
         <div class="statusrow">
           <span class="pill" id="pill" data-state="idle"><i class="dot"></i><span id="pillText">未出勤</span></span>
-          <span class="chip" id="geoChip" data-geo="idle"><i class="dot"></i><span id="geoText">位置情報 待機中</span></span>
+          <button type="button" class="chip" id="geoChip" data-geo="idle" aria-expanded="false"><i class="dot"></i><span id="geoText">位置情報 待機中</span></button>
         </div>
         <p class="geo-detail" id="geoDetail" hidden></p>
 
@@ -1163,12 +1354,18 @@
 
         <div class="site">
           <div class="site-head">
-            <label class="site-label" for="place" id="siteLabel">今日の現場</label>
+            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/></svg></span><label class="site-label" for="place" id="siteLabel">今日の現場</label>
             <span class="site-state" id="siteState">未入力</span>
+            <button type="button" class="qbtn" id="siteQ" aria-controls="siteHelp" aria-expanded="false" aria-label="説明を見る">?</button>
           </div>
           <input type="text" id="place" placeholder="現場名を入力（例: 山田様邸）" maxlength="40" autocomplete="off">
           <div class="site-recent" id="siteRecent"></div>
           <p class="site-help" id="siteHelp">出勤前でも勤務中でも入力・変更できます。入力しなくても打刻はできます。</p>
+          <div class="siteloc" id="siteLoc" hidden>
+            <span class="siteloc-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+            <span class="siteloc-t"><b id="siteLocMain"></b><small id="siteLocSub"></small></span>
+            <button type="button" class="btn" id="siteLocBtn">場所を登録</button>
+          </div>
         </div>
 
         <button class="key" id="key" data-kind="in">
@@ -1185,29 +1382,12 @@
             </span>
             <span class="settime-arrow" aria-hidden="true">▾</span>
           </button>
-          <div class="settime-box" id="setTimeBox" hidden>
-            <div class="settime-row">
-              <span class="settime-label" id="setTimeLabel">出勤の時刻</span>
-              <span id="setTimeField"></span>
-              <button class="btn" id="setTimeNow">今の時刻</button>
-            </div>
-            <div class="st-quick" id="stQuick"></div>
-            <p class="settime-note" id="setTimeNote">時刻を入れてから、いちばん上の出勤・退勤ボタンを押してください。</p>
-            <div class="settime-loc">
-              <span class="settime-label">現場の位置</span>
-              <div class="seg st-seg" id="stLocSeg">
-                <button data-m="here">押した場所</button><button data-m="site">現場名から</button>
-                <button data-m="map">地図で選ぶ</button><button data-m="none">記録しない</button>
-              </div>
-              <p class="settime-note" id="stLocNote"></p>
-            </div>
-          </div>
         </div>
       </section>
 
-      <section class="card" id="crewCard" hidden>
+      <section class="card" id="crewCard" data-tab="punch" hidden>
         <div class="card-head">
-          <h2 class="card-title">作業内容と作業員</h2>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg></span><h2 class="card-title">作業内容と作業員</h2>
           <span class="card-note" id="crewDate"></span>
         </div>
         <div class="prev" id="crewPrev" hidden></div>
@@ -1224,16 +1404,17 @@
           <input type="text" id="task" maxlength="120" placeholder="例: 天井開口 機器吊り込み 保温取付" autocomplete="off">
         </label>
         <div class="site-recent" id="taskRecent"></div>
+        <div class="seg crew-seg" id="crewSeg" role="group" aria-label="追加する人の種類" hidden></div>
         <div id="crewOwn" class="crew"></div>
         <div id="crewHelp" class="crew"></div>
         <div id="crewOut" class="crew"></div>
       </section>
 
-      <div class="quick" id="tripQuick" hidden></div>
+      <div class="quick" id="tripQuick" data-tab="today" hidden></div>
 
-      <details class="card" id="tripCard" hidden>
+      <details class="card" id="tripCard" data-tab="today" hidden>
         <summary class="card-head">
-          <h2 class="card-title">運行記録</h2>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 19v2M17 19v2M5 11h14"/></svg></span><h2 class="card-title">運行記録</h2>
           <span class="sum-val" id="tripSum"></span>
         </summary>
 
@@ -1278,17 +1459,17 @@
         <div class="gps" id="gpsBox"></div>
       </details>
 
-      <details class="card" id="todayCard" hidden>
+      <details class="card" id="todayCard" data-tab="today" open hidden>
         <summary class="card-head">
-          <h2 class="card-title">本日の打刻</h2>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><h2 class="card-title">本日の打刻</h2>
           <span class="sum-val" id="todaySum"></span>
         </summary>
         <div id="todayBody"></div>
       </details>
 
-      <details class="card" id="planCard" hidden>
+      <details class="card" id="planCard" data-tab="today" hidden>
         <summary class="card-head">
-          <h2 class="card-title">段取りを配る</h2>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 3 3 10l7 3 3 7z"/><path d="m10 13 4-4"/></svg></span><h2 class="card-title">段取りを配る</h2>
           <span class="sum-val" id="planSum"></span>
         </summary>
         <div id="planBody"></div>
@@ -1296,9 +1477,9 @@
     </div>
 
     <div class="col-right">
-      <section class="card">
+      <section class="card" data-tab="log">
         <div class="card-head">
-          <h2 class="card-title">記録</h2>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg></span><h2 class="card-title">記録</h2>
           <span class="card-note" id="histNote"></span>
         </div>
         <div id="missingBanner"></div>
@@ -1355,17 +1536,17 @@
         </p>
       </section>
 
-      <details class="card" id="offCard" hidden>
+      <details class="card" id="offCard" data-tab="set" hidden>
         <summary class="card-head">
-          <h2 class="card-title">休み・有給</h2>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><h2 class="card-title">休み・有給</h2>
           <span class="sum-val" id="offSum"></span>
         </summary>
         <div id="offBody"></div>
       </details>
 
-      <section class="card" id="moveCard">
+      <section class="card" id="moveCard" data-tab="set">
         <div class="card-head">
-          <h2 class="card-title">機種変更・バックアップ</h2>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg></span><h2 class="card-title">機種変更・バックアップ</h2>
           <span class="card-note" id="bkLast"></span>
         </div>
         <p class="move-lead">この端末の記録を、すべて1つの「引っ越しファイル」にまとめます。新しいスマホでこのページを開き、「引っ越しファイルを読み込む」を選ぶと記録が元どおりになります。</p>
@@ -1380,10 +1561,65 @@
     </div>
   </div>
   <div class="dock" id="dock" hidden>
+    <div class="dock-in">
+    <div class="seg mode-seg" id="modeSeg" role="group" aria-label="打刻する時刻">
+      <button type="button" data-mode="now" aria-pressed="true">今の時刻で打刻</button><button type="button" data-mode="set" aria-pressed="false">時刻を指定</button>
+    </div>
+          <div class="settime-box" id="setTimeBox" hidden>
+            <div class="settime-row">
+              <span class="settime-label" id="setTimeLabel">出勤の時刻</span>
+              <span id="setTimeField"></span>
+              <button class="btn" id="setTimeNow">今の時刻</button>
+            </div>
+            <div class="st-quick" id="stQuick"></div>
+            <p class="settime-note" id="setTimeNote">時刻を入れてから、下の出勤・退勤ボタンを押してください。</p>
+            <div class="settime-loc">
+              <span class="settime-label">現場の位置</span>
+              <div class="seg st-seg" id="stLocSeg">
+                <button data-m="here">押した場所</button><button data-m="site">現場名から</button>
+                <button data-m="map">地図で選ぶ</button><button data-m="none">記録しない</button>
+              </div>
+              <p class="settime-note" id="stLocNote"></p>
+            </div>
+          </div>
     <button class="dock-key" id="dockKey" data-kind="in">
       <span class="dock-label" id="dockLabel">出勤</span>
       <span class="dock-sub" id="dockSub"></span>
     </button>
+    </div>
+    <nav class="tabbar" id="tabbar" aria-label="画面の切り替え">
+      <button type="button" data-view="punch"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>打刻</button>
+      <button type="button" data-view="today"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>今日</button>
+      <button type="button" data-view="log"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/></svg>記録<i class="tab-badge" id="logBadge" hidden></i></button>
+      <button type="button" data-view="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>設定</button>
+    </nav>
+  </div>
+  <div class="sl-ov" id="slOv" hidden>
+    <div class="sl-sheet" role="dialog" aria-labelledby="slTitle">
+      <h3 class="sl-title" id="slTitle"></h3>
+      <p class="sl-lead">一度登録すれば、この現場で打刻するたびに自動で場所が付きます。</p>
+      <div class="sl-ways">
+        <button type="button" data-way="here"><b>今いる場所</b><small>現場に着いているとき</small></button>
+        <button type="button" data-way="addr"><b>住所で探す</b><small>離れた場所からでも</small></button>
+        <button type="button" data-way="map"><b>地図で選ぶ</b><small>地図をタップして指定</small></button>
+        <button type="button" data-way="plus"><b>Plus Code</b><small>「FJ4G+2V 横浜市」など</small></button>
+      </div>
+      <div class="sl-plus" id="slPlus" hidden>
+        <p class="sl-lead">Googleマップで場所を長押しすると出る「FJ4G+2V 横浜市」のような記号を貼り付けてください。</p>
+        <div class="sl-row"><input type="text" id="slPlusIn" placeholder="例: FJ4G+2V 横浜市" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-primary" id="slPlusGo">読み取る</button></div>
+      </div>
+      <p class="sl-note" id="slNote" role="status"></p>
+      <div class="sl-acts"><button type="button" class="btn" id="slClear" hidden>登録を消す</button><button type="button" class="btn" id="slClose">閉じる</button></div>
+    </div>
+  </div>
+  <div class="done-ov" id="doneOv" role="alertdialog" aria-labelledby="doneTitle" hidden>
+    <div class="done-in">
+      <div class="done-mark" aria-hidden="true">✓</div>
+      <div class="done-title" id="doneTitle"></div>
+      <div class="done-time mono" id="doneTime"></div>
+      <p class="done-sub" id="doneSub"></p>
+      <div class="done-acts"><button type="button" id="doneUndo">取り消す</button><button type="button" class="ok" id="doneOk">OK</button></div>
+    </div>
   </div>
   <div class="delbar" id="delBar" hidden>
     <div class="delbar-in">
@@ -1468,7 +1704,7 @@
   var manualLocSrc = "";
   var editSession = null;
   var manualWho = "me";
-  var view = "punch";   /* punch = 打刻の画面 / log = 記録の画面 */
+  var view = "punch";   /* punch = 打刻 / today = 今日（運行記録・本日の打刻・段取り） / log = 記録 / set = 設定 */
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -1645,12 +1881,15 @@
   }
 
   /* ---------- geolocation ---------- */
+  var geoOpen = false;
   function setGeo(state, text) {
     $("geoChip").setAttribute("data-geo", state);
     $("geoText").textContent = text;
     var box = $("geoDetail");
     box.textContent = geoDetail || "";
-    box.hidden = !geoDetail;
+    box.hidden = !geoDetail || !geoOpen;
+    $("geoChip").setAttribute("aria-expanded", geoOpen && geoDetail ? "true" : "false");
+    $("geoChip").classList.toggle("has-more", !!geoDetail);
   }
 
   /* 埋め込み表示（iframe）では権限ポリシーで位置情報が丸ごと禁止される。
@@ -1776,8 +2015,8 @@
       var hit = name ? placeLocation(name) : null;
       if (hit) {
         stLoc = hit.loc;
-        stLocSrc = "過去の記録（" + hit.date.slice(5).replace("-", "/") + "）から";
-        msg = "「" + name + "」で前に打刻した位置（" + hit.date.slice(5).replace("-", "/") + "）を使います。";
+        stLocSrc = hitSrc(hit);
+        msg = hit.reg ? "「" + name + "」に登録した場所を使います。" : "「" + name + "」で前に打刻した位置（" + hit.date.slice(5).replace("-", "/") + "）を使います。";
       } else {
         stLoc = null;
         err = true;
@@ -1814,7 +2053,7 @@
   }
   function setTimeNote(msg, isErr) {
     var n = $("setTimeNote");
-    n.textContent = msg || "時刻を入れてから、いちばん上の出勤・退勤ボタンを押してください。位置は押した場所で記録します。";
+    n.textContent = msg || "時刻を入れてから、下の出勤・退勤ボタンを押してください。位置は押した場所で記録します。";
     n.classList.toggle("err", !!isErr);
   }
   /* 入力中の時刻が、何日の何時として記録されるかを先に見せる */
@@ -1838,6 +2077,10 @@
       ? "ここを押すと、指定をやめて今の時刻で打刻します"
       : "押し忘れたときや、決まった時刻で打刻するとき";
     $("setTimeBox").hidden = !customTime;
+    Array.prototype.forEach.call($("modeSeg").querySelectorAll("[data-mode]"), function (b) {
+      b.setAttribute("aria-pressed", (b.getAttribute("data-mode") === "set") === customTime ? "true" : "false");
+    });
+    fitDock();
     $("setTimeLabel").textContent = (act ? "退勤" : "出勤") + "の時刻";
     if (customTime) { renderStLoc(); renderStQuick(); }
   }
@@ -1982,7 +2225,13 @@
       target = { id: createRecord(rec0), field: "inLoc" };
     }
     undo.id = target.id;
+    var slName = act ? (act.place || $("place").value.trim()) : $("place").value.trim();
+    if (slName && sites[slName] && sites[slName].loc) {
+      var slRec = records.filter(function (x) { return x.id === target.id; })[0];
+      if (slRec && !slRec.siteLoc) patchRecord(target.id, { siteLoc: sites[slName].loc });
+    }
     showBar((act ? "退勤" : "出勤") + " " + clockOf(now) + (now > Date.now() + 60000 ? "（予定）" : "") + " を記録しました。", undo);
+    showDone(act ? "out" : "in", now, act ? (act.place || $("place").value.trim()) : $("place").value.trim(), typed);
     /* 次の打刻はまた「押した時刻」に戻す */
     if (customTime) closeSetTime();
     render();
@@ -2011,6 +2260,131 @@
       render();
       promptAlc(target.field === "outLoc");
     });
+  }
+
+  /* ---------- 現場の場所の登録（今いる場所・住所・地図・Plus Code） ----------
+     一度登録した場所は、その現場名で打刻するたびに記録（siteLoc）に付く。 */
+  var LS_SITES = "genba-timecard-sites-v1";
+  var sites = readLS(LS_SITES, {}) || {};
+  function hitSrc(hit) { return hit.reg ? "登録した場所から" : "過去の記録（" + hit.date.slice(5).replace("-", "/") + "）から"; }
+  function slName() { var act = activeRecord(); return $("place").value.trim() || (act && act.place) || ""; }
+  function renderSiteLoc() {
+    var n = slName(), row = $("siteLoc");
+    row.hidden = !n;
+    if (!n) return;
+    var s = sites[n];
+    row.classList.toggle("miss", !s);
+    $("siteLocMain").textContent = s ? (s.label || (s.loc.lat + ", " + s.loc.lng)) : "場所が未登録です";
+    $("siteLocSub").textContent = s ? s.src : "登録すると、打刻に現場の場所が付きます";
+    $("siteLocBtn").textContent = s ? "変える" : "場所を登録";
+  }
+  function slSave(loc, src, label) {
+    var n = slName();
+    if (!n || !loc) return;
+    sites[n] = { loc: { lat: +(+loc.lat).toFixed(6), lng: +(+loc.lng).toFixed(6) }, src: src, label: label || "", at: Date.now() };
+    writeLS(LS_SITES, sites);
+    var act = activeRecord();
+    if (act && (act.place || "").trim() === n && !act.siteLoc) patchRecord(act.id, { siteLoc: sites[n].loc });
+    $("slOv").hidden = true;
+    render();
+    showBar("「" + n + "」の場所を登録しました。", null);
+  }
+  function openSl() {
+    var n = slName();
+    if (!n) return;
+    $("slTitle").textContent = "「" + n + "」の場所";
+    $("slPlus").hidden = true;
+    $("slPlusIn").value = "";
+    $("slNote").textContent = sites[n] ? "今の登録: " + (sites[n].label || sites[n].loc.lat + ", " + sites[n].loc.lng) + "（" + sites[n].src + "）" : "";
+    $("slNote").classList.remove("err");
+    $("slClear").hidden = !sites[n];
+    $("slOv").hidden = false;
+  }
+  function slWay(way) {
+    var n = slName();
+    $("slNote").classList.remove("err");
+    if (way === "here") {
+      $("slNote").textContent = "今の位置を調べています…";
+      getLocation().then(function (loc) {
+        if (!loc) { $("slNote").textContent = geoDetail || "位置を取れませんでした。住所か地図で登録してください。"; $("slNote").classList.add("err"); return; }
+        slSave(loc, "現場で今いる場所から登録");
+      });
+    } else if (way === "addr" || way === "map") {
+      $("slOv").hidden = true;
+      openMapPicker(sites[n] ? sites[n].loc : null, function (loc) {
+        $("slOv").hidden = false;
+        slSave(loc, way === "addr" ? "住所から登録" : "地図から登録", way === "addr" ? ($("mapQuery").value.trim() || "") : "");
+      });
+      if (way === "addr") { $("mapQuery").value = n; setTimeout(function () { try { $("mapQuery").focus(); } catch (e) {} }, 50); }
+    } else if (way === "plus") {
+      $("slPlus").hidden = false;
+      $("slNote").textContent = "";
+      setTimeout(function () { try { $("slPlusIn").focus(); } catch (e) {} }, 50);
+    }
+  }
+
+  /* Plus Code（Open Location Code）。長いコードはそのまま、短いコードは後ろの地名を住所検索して補う。 */
+  var OLC = "23456789CFGHJMPQRVWX";
+  function olcDecode(code) {
+    var c = code.replace("+", "").replace(/0+$/, "");
+    var lat = -90, lng = -180, r = 20, n = Math.min(10, c.length);
+    for (var i = 0; i < n; i += 2) {
+      lat += OLC.indexOf(c[i]) * r; lng += OLC.indexOf(c[i + 1]) * r;
+      if (i + 2 < n) r /= 20;
+    }
+    var rl = r, rg = r;
+    for (var j = 10; j < c.length; j++) { var v = OLC.indexOf(c[j]); rl /= 5; rg /= 4; lat += Math.floor(v / 4) * rl; lng += (v % 4) * rg; }
+    return { lat: lat + rl / 2, lng: lng + rg / 2 };
+  }
+  function olcRecover(short, ref) {
+    var sep = short.indexOf("+"), pad = 8 - sep, res = Math.pow(20, 2 - pad / 2), half = res / 2;
+    var la = Math.floor((ref.lat + 90) / res) * res + 1e-9, lo = Math.floor((ref.lng + 180) / res) * res + 1e-9, pre = "", rr = 20;
+    for (var i = 0; i < pad / 2; i++) { var a = Math.floor(la / rr), b = Math.floor(lo / rr); pre += OLC[a] + OLC[b]; la -= a * rr; lo -= b * rr; rr /= 20; }
+    var p = olcDecode(pre + short);
+    if (ref.lat + half < p.lat) p.lat -= res; else if (ref.lat - half > p.lat) p.lat += res;
+    if (ref.lng + half < p.lng) p.lng -= res; else if (ref.lng - half > p.lng) p.lng += res;
+    return p;
+  }
+  function readPlusCode() {
+    var raw = $("slPlusIn").value.trim().toUpperCase().replace(/[＋]/g, "+").replace(/\u3000/g, " ");
+    var note = $("slNote");
+    note.classList.remove("err");
+    var m = raw.match(/^([23456789CFGHJMPQRVWX0]{2,8})\+([23456789CFGHJMPQRVWX]{0,7})\s*,?\s*(.*)$/);
+    if (!m || (m[1].length !== 8 && (m[1].length % 2 || m[2].length < 2))) { note.textContent = "記号の形が違うようです。「+」を含めて貼り付けてください。"; note.classList.add("err"); return; }
+    var code = m[1] + "+" + m[2], place = $("slPlusIn").value.trim().replace(/^\S+\s*,?\s*/, "");
+    if (m[1].length === 8) { slSave(olcDecode(code), "Plus Code " + code + " から登録", code); return; }
+    if (!place) { note.textContent = "短い記号なので、後ろに市区町村名を付けてください（例: FJ4G+2V 横浜市）。"; note.classList.add("err"); return; }
+    note.textContent = "「" + place + "」の場所を調べています…";
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&countrycodes=jp&q=" + encodeURIComponent(place))
+      .then(function (r) { return r.json(); })
+      .then(function (list) {
+        if (!list || !list[0]) { note.textContent = "「" + place + "」が見つかりませんでした。長い記号（例: 8Q7XFJ4G+2V）を使うか、地図で登録してください。"; note.classList.add("err"); return; }
+        var p = olcRecover(code, { lat: +list[0].lat, lng: +list[0].lon });
+        slSave(p, "Plus Code " + code + " " + place + " から登録", code + " " + place);
+      })
+      .catch(function () { note.textContent = "通信できませんでした。長い記号（例: 8Q7XFJ4G+2V）なら通信なしで読めます。"; note.classList.add("err"); });
+  }
+
+  /* ---------- 打刻した直後に、画面全体で「出勤しました 7:58」と知らせる ---------- */
+  var doneTimer = null;
+  function showDone(kind, at, place, typed) {
+    var ov = $("doneOv");
+    ov.setAttribute("data-kind", kind);
+    $("doneTitle").textContent = kind === "out" ? "退勤しました" : "出勤しました";
+    $("doneTime").textContent = clockOf(at);
+    $("doneSub").textContent = (place || "現場名なし") + (at > Date.now() + 60000 ? "・予定の時刻" : typed ? "・時刻を指定" : "");
+    ov.hidden = false;
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+    clearTimeout(doneTimer);
+    doneTimer = setTimeout(hideDone, 4000);
+  }
+  function hideDone() { clearTimeout(doneTimer); $("doneOv").hidden = true; }
+
+  /* 下の打刻ボタンとタブの高さに合わせて、ページの下に余白をとる */
+  function fitDock() {
+    var d = $("dock");
+    var h = d.hidden ? 0 : d.offsetHeight;
+    document.documentElement.style.setProperty("--dock-h", h + "px");
   }
 
   /* ---------- 打刻の直後10秒だけ「取り消す」を出す ----------
@@ -2184,8 +2558,16 @@
     var showGate = !meName;
     $("viewBtn").hidden = showGate;
     $("viewBtn").textContent = view === "punch" ? "記録 ▸" : "◂ 打刻へ";
-    document.querySelector(".col-left").hidden = !showGate && view !== "punch";
-    document.querySelector(".col-right").hidden = showGate || view !== "log";
+    if (showGate) view = "punch";
+    document.querySelector(".col-left").hidden = !showGate && view !== "punch" && view !== "today";
+    document.querySelector(".col-right").hidden = showGate || (view !== "log" && view !== "set");
+    document.body.setAttribute("data-view", view);
+    $("tabbar").hidden = showGate;
+    Array.prototype.forEach.call($("tabbar").querySelectorAll("[data-view]"), function (b) {
+      if (b.getAttribute("data-view") === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    var bad = document.querySelector("#missingBanner .miss, #missingBanner [data-fix], #missingBanner button");
+    $("logBadge").hidden = !bad;
     document.querySelector(".grid").classList.add("single");
   }
 
@@ -2212,7 +2594,7 @@
     pendingRender = false;
     renderGate();
     renderView();
-    if (meName) { renderPunch(); renderSetTime(); renderSite(); renderCrew(); renderTrip(); renderToday(); renderSummaries(); renderPlanSum(); }
+    if (meName) { renderPunch(); renderSetTime(); renderSite(); renderSiteLoc(); renderCrew(); renderTrip(); renderToday(); renderSummaries(); renderPlanSum(); }
     renderPlanInbox();
     renderForgot();
     renderNear();
@@ -2268,10 +2650,13 @@
   /* ---------- 打刻ボタンが画面の外に出たら、下に固定のボタンを出す ---------- */
   var keyOnScreen = true;
   function renderDock() {
-    var show = !!meName && view === "punch" && !keyOnScreen;
+    var show = !!meName;
     $("dock").hidden = !show;
     document.body.classList.toggle("has-dock", show);
     if (!show) return;
+    var keyShown = view === "punch" || view === "today";
+    $("dock").classList.toggle("nokey", !keyShown);
+    fitDock();
     var act = activeRecord();
     var place = act ? (act.place || "") : $("place").value.trim();
     $("dockKey").setAttribute("data-kind", $("key").getAttribute("data-kind"));
@@ -2942,7 +3327,7 @@
             "」の位置は、ほかの記録にもありません。地図から指定してください。";
           return;
         }
-        setRecordLoc(id, hit.loc, "過去の記録（" + hit.date.slice(5).replace("-", "/") + "）から");
+        setRecordLoc(id, hit.loc, hitSrc(hit));
       });
     });
 
@@ -3308,6 +3693,7 @@
 
   /* ---------- 作業内容と作業員（自社・応援・外注） ----------
      応援や外注の方は打刻しない。自分の記録に「誰が入ったか」を残す。 */
+  var crewKind = "own";
   var CREW = {
     own: { label: "作業員（自社）", box: "crewOwn", co: false, ph: "例: 森本" },
     help: { label: "作業員（応援）", box: "crewHelp", co: true, ph: "例: 村上" },
@@ -3613,6 +3999,8 @@
 
   function renderCrew() {
     var target = targetSession();
+    /* 出勤するまでは作業内容・作業員の欄を出さない */
+    $("crewCard").hidden = !meName || !target;
     renderPrev(target);
     $("voiceRow").hidden = !SpeechRec || !target;
     if (!voiceRec) renderVoicePanel();
@@ -3625,15 +4013,26 @@
     if (document.activeElement !== $("task")) $("task").value = sessionTask(target);
     renderTaskRecent(target);
 
+    /* 自社・応援・外注は切り替え式。選んだ種類だけ入力欄を出し、
+       ほかの種類は入っている人と「よく一緒の方」だけを出す */
+    var seg = $("crewSeg");
+    seg.hidden = !target;
+    seg.innerHTML = Object.keys(CREW).map(function (k) {
+      return '<button type="button" data-ck="' + k + '" aria-pressed="' + (k === crewKind) + '">' + CREW[k].label.replace(/^.*（|）$/g, "") + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(seg.querySelectorAll("[data-ck]"), function (b) {
+      b.addEventListener("click", function () { crewKind = b.getAttribute("data-ck"); render(); });
+    });
     Object.keys(CREW).forEach(function (kind) {
       var spec = CREW[kind];
       var list = sessionCrew(target, kind);
       var box = $(spec.box);
       if (!target) {
-        box.innerHTML = '<span class="crew-label">' + spec.label + "</span>" +
-          '<p class="gps-note" style="margin:0">出勤を押すと入力できます。</p>';
+        box.hidden = kind !== "own";
+        box.innerHTML = '<p class="gps-note" style="margin:0">出勤を押すと、ここに' + spec.label.replace(/（.*$/, "") + "を入れられます。</p>";
         return;
       }
+      var picked = kind === crewKind;
       box.innerHTML = '<span class="crew-label">' + spec.label + "</span>" +
         '<div class="crew-chips">' + list.map(function (p, i) {
           return '<span class="crew-chip" data-kind="' + kind + '">' +
@@ -3650,6 +4049,8 @@
         return !list.some(function (x) { return sameCrew(x, p); });
       });
       var rbox = box.querySelector(".crew-recent");
+      box.hidden = !picked && !list.length && !recents.length;
+      box.querySelector(".crew-add").hidden = !picked;
       rbox.innerHTML = recents.length
         ? '<span class="rc-label">よく一緒の方</span>' + recents.map(function (p, i) {
             return '<button class="rc" data-add="' + i + '">' + esc(crewText(p)) + "</button>";
@@ -3960,6 +4361,7 @@
   function placeLocation(name, excludeId) {
     var key = (name || "").trim();
     if (!key) return null;
+    if (sites[key] && sites[key].loc) return { loc: sites[key].loc, date: "", reg: true };
     var hit = null;
     records.slice().sort(function (a, b) { return b.inAt - a.inAt; }).some(function (r) {
       if (r.id === excludeId) return false;
@@ -4103,7 +4505,7 @@
       var hit = placeLocation(name);
       if (hit) {
         manualLoc = hit.loc;
-        manualLocSrc = "過去の記録（" + hit.date.slice(5).replace("-", "/") + "）から";
+        manualLocSrc = hitSrc(hit);
       }
     }
     var state = manualLoc
@@ -5558,6 +5960,60 @@
     tick();
   });
   $("dockKey").addEventListener("click", punch);
+  Array.prototype.forEach.call($("modeSeg").querySelectorAll("[data-mode]"), function (b) {
+    b.addEventListener("click", function () {
+      var want = b.getAttribute("data-mode") === "set";
+      if (want && !customTime) openSetTime(); else if (!want && customTime) closeSetTime();
+    });
+  });
+  Array.prototype.forEach.call($("tabbar").querySelectorAll("[data-view]"), function (b) {
+    b.addEventListener("click", function () {
+      view = b.getAttribute("data-view");
+      render();
+      window.scrollTo(0, 0);
+    });
+  });
+  $("geoChip").addEventListener("click", function () {
+    geoOpen = !geoOpen;
+    var box = $("geoDetail");
+    box.hidden = !box.textContent || !geoOpen;
+    $("geoChip").setAttribute("aria-expanded", geoOpen && box.textContent ? "true" : "false");
+  });
+  $("doneOk").addEventListener("click", hideDone);
+  /* 表示をまとめる：勤務状態は時間の横、位置情報は右上の小さな印に */
+  (function () {
+    var ro = document.querySelector(".readout");
+    if (ro) ro.insertBefore($("pill"), ro.firstChild);
+    var tb = document.querySelector(".top-btns");
+    if (tb) tb.insertBefore($("geoChip"), tb.firstChild);
+    var gd = $("geoDetail"), pc = $("punchCard");
+    if (gd && pc) pc.insertBefore(gd, pc.firstChild);
+  })();
+  $("siteLocBtn").addEventListener("click", openSl);
+  $("siteQ").addEventListener("click", function () {
+    var h = $("siteHelp"), open = !h.classList.contains("show");
+    h.classList.toggle("show", open);
+    $("siteQ").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  /* 現場名の入力中に押しても、入力欄が閉じて画面がずれる前に押せるようにする */
+  $("siteLocBtn").addEventListener("pointerdown", function (e) { e.preventDefault(); });
+  $("place").addEventListener("input", renderSiteLoc);
+  Array.prototype.forEach.call($("slOv").querySelectorAll("[data-way]"), function (b) {
+    b.addEventListener("click", function () { slWay(b.getAttribute("data-way")); });
+  });
+  $("slPlusGo").addEventListener("click", readPlusCode);
+  $("slPlusIn").addEventListener("keydown", function (e) { if (e.key === "Enter") readPlusCode(); });
+  $("slClose").addEventListener("click", function () { $("slOv").hidden = true; });
+  $("slOv").addEventListener("click", function (e) { if (e.target === $("slOv")) $("slOv").hidden = true; });
+  $("slClear").addEventListener("click", function () {
+    var n = slName();
+    if (n && sites[n]) { delete sites[n]; writeLS(LS_SITES, sites); }
+    $("slOv").hidden = true;
+    render();
+  });
+  $("doneUndo").addEventListener("click", function () { hideDone(); undoPunch(); });
+  $("doneOv").addEventListener("click", function (e) { if (e.target === $("doneOv")) hideDone(); });
+  window.addEventListener("resize", fitDock);
   $("undoBtn").addEventListener("click", undoPunch);
   $("yoteiNow").addEventListener("click", fixYotei);
   if ("IntersectionObserver" in window) {
@@ -5715,7 +6171,7 @@
   function backupText() {
     return JSON.stringify({
       app: BK_APP, version: 1, savedAt: Date.now(), name: meName,
-      records: records, trips: trips, bases: bases, manager: manager, lastExportAt: lastExportAt
+      records: records, trips: trips, bases: bases, sites: sites, manager: manager, lastExportAt: lastExportAt
     });
   }
   function backupFile() {
@@ -5812,6 +6268,8 @@
       });
     });
     Object.keys(obj.bases || {}).forEach(function (k) { if (!bases[k]) bases[k] = obj.bases[k]; });
+    Object.keys(obj.sites || {}).forEach(function (k) { if (!sites[k]) sites[k] = obj.sites[k]; });
+    writeLS(LS_SITES, sites);
     if (!manager && obj.manager) manager = obj.manager;
     if (!meName && obj.name) meName = obj.name;
     if ((obj.lastExportAt || 0) > lastExportAt) lastExportAt = obj.lastExportAt;
