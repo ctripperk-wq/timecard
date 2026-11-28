@@ -1202,6 +1202,45 @@
   .readout-value { font-size: 44px; }
   .readout-sub { font-size: 13px; }
   details.card:not([open]) { border: 1px solid var(--line) !important; }
+  /* さらに簡素に（2026-11-28） */
+  .top { padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: 12px; border-radius: 0 0 18px 18px; }
+  .top::after { display: none; }
+  .brand-eyebrow { display: none; }
+  .brand svg { width: 24px; height: 24px; }
+  .brand-name { font-size: 15px; }
+  .now-time { font-size: 24px !important; }
+  .now-time .sec { display: none; }
+  .now-date { font-size: 12px; }
+  .top-btns { margin-top: 4px; }
+  .top-btns .chip { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.35); color: #fff; font-size: 11.5px; padding: 3px 9px; }
+  .top-btns .chip[data-geo="fail"] { background: var(--amber-soft); color: var(--amber); }
+  .statusrow { display: none; }
+  .readout { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; padding: 12px 14px; background: var(--surface-2); }
+  .readout .pill { grid-column: 1; grid-row: 1; }
+  .readout-label { grid-column: 2; grid-row: 1; margin: 0; font-size: 13px; }
+  .readout-value { grid-column: 3; grid-row: 1; font-size: 32px !important; line-height: 1.1; }
+  .readout-sub { display: none; }
+  .readout .yotei { grid-column: 1 / -1; }
+  .card { padding-top: 16px; padding-bottom: 16px; }
+  #punchCard .site { margin-top: 12px; padding: 12px; }
+  .mode-seg button { min-height: 36px; font-size: 13.5px; }
+  .dock-key { min-height: 64px; }
+  .voice-btn { min-height: 38px; }
+  .ic { width: 28px; height: 28px; border-radius: 8px; }
+  .ic svg { width: 17px; height: 17px; }
+  .top-btns { flex-wrap: nowrap; }
+  .site-state { display: none; }
+  .site-label { white-space: nowrap; }
+  .top-btns .chip, .me-btn { white-space: nowrap; }
+  .top-btns .chip #geoText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .top-btns .chip::before { content: "位置情報"; order: 1; }
+  .top-btns .chip .dot { order: 0; }
+  .top-btns .chip.has-more::after { order: 2; }
+  .now-date { white-space: nowrap; }
+  .siteloc { padding: 8px 10px; }
+  .siteloc-t b { font-size: 14px; }
+  .siteloc.miss .siteloc-t small { display: none; }
+  .siteloc .btn { min-height: 38px; padding: 0 12px; }
   /* 作業員の種類の切り替えと「?」 */
   .crew-seg { display: flex; width: 100%; margin-top: 12px; }
   .crew-seg button { flex: 1; min-height: 40px; font-weight: 700; }
@@ -2235,7 +2274,7 @@
     if (!n) return;
     var s = sites[n];
     row.classList.toggle("miss", !s);
-    $("siteLocMain").textContent = s ? (s.label || (s.loc.lat + ", " + s.loc.lng)) : "この訪問先の場所は未登録です";
+    $("siteLocMain").textContent = s ? (s.label || (s.loc.lat + ", " + s.loc.lng)) : "場所が未登録です";
     $("siteLocSub").textContent = s ? s.src : "登録すると、打刻に訪問先の場所が付きます";
     $("siteLocBtn").textContent = s ? "変える" : "場所を登録";
   }
@@ -3960,6 +3999,8 @@
 
   function renderCrew() {
     var target = targetSession();
+    /* 出勤するまでは作業内容・作業員の欄を出さない */
+    $("crewCard").hidden = !meName || !target;
     renderPrev(target);
     $("voiceRow").hidden = !SpeechRec || !target;
     if (!voiceRec) renderVoicePanel();
@@ -5939,6 +5980,15 @@
     $("geoChip").setAttribute("aria-expanded", geoOpen && box.textContent ? "true" : "false");
   });
   $("doneOk").addEventListener("click", hideDone);
+  /* 表示をまとめる：勤務状態は時間の横、位置情報は右上の小さな印に */
+  (function () {
+    var ro = document.querySelector(".readout");
+    if (ro) ro.insertBefore($("pill"), ro.firstChild);
+    var tb = document.querySelector(".top-btns");
+    if (tb) tb.insertBefore($("geoChip"), tb.firstChild);
+    var gd = $("geoDetail"), pc = $("punchCard");
+    if (gd && pc) pc.insertBefore(gd, pc.firstChild);
+  })();
   $("siteLocBtn").addEventListener("click", openSl);
   $("siteQ").addEventListener("click", function () {
     var h = $("siteHelp"), open = !h.classList.contains("show");
