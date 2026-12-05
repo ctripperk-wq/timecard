@@ -14,6 +14,19 @@
   [hidden] { display: none !important; }
 </style>
 <title>営業タイムカード</title>
+<script>
+/* 画面の色（明るい／暗い／スマホに合わせる）。何も選んでいなければ明るい色。 */
+(function () {
+  var t = "light";
+  try { t = localStorage.getItem("eigyo-timecard-theme-v1") || "light"; } catch (e) {}
+  var d = document.documentElement;
+  if (t === "auto") return;
+  d.setAttribute("data-theme", t);
+  var c = t === "dark" ? "#0D1016" : "#EDEFF4";
+  var m = document.querySelectorAll('meta[name="theme-color"]');
+  for (var i = 0; i < m.length; i++) { m[i].setAttribute("content", c); m[i].removeAttribute("media"); }
+})();
+</script>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/eigyo-timecard-192.png">
 <link rel="apple-touch-icon" href="icons/eigyo-timecard-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1138,7 +1151,7 @@
   details.card#todayCard:not([open]) .sum-val, details.card#todayCard:not([open]) .sum-val b { color: var(--accent-ink); }
   details.card#todayCard:not([open]) > summary::after { border-color: var(--accent); }
 
-  /* 現場・作業内容・作業員の候補ボタン：大きく、選んだら塗りつぶし */
+  /* 訪問先・業務内容・同行者の候補ボタン：大きく、選んだら塗りつぶし */
   .rc { min-height: 42px; padding: 6px 14px; font-size: 15px; font-weight: 700; border-radius: 11px; }
   .rc[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .site-recent .rc-label { font-size: 12px; }
@@ -1243,14 +1256,14 @@
   .siteloc .btn { min-height: 38px; padding: 0 12px; }
   body.typing .dock, body.typing .undo-bar { display: none !important; }
   body.typing .wrap { padding-bottom: 40vh; }
-  /* 作業員の種類の切り替えと「?」 */
+  /* 同行者の種類の切り替えと「?」 */
   .crew-seg { display: flex; width: 100%; margin-top: 12px; }
   .crew-seg button { flex: 1; min-height: 40px; font-weight: 700; }
   .crew-seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
   .qbtn { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-2); font-weight: 700; font-size: 15px; line-height: 1; cursor: pointer; margin-left: 8px; }
   .site-help.show { display: block; background: var(--surface-2); border-radius: 10px; padding: 8px 12px; font-size: 14px; color: var(--ink-2); }
   .voice-hint { display: none; }
-  /* 現場の場所 */
+  /* 訪問先の場所 */
   .siteloc { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
   .siteloc.miss { background: var(--amber-soft); border-color: transparent; color: var(--amber); }
   .siteloc-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; display: block; }
@@ -1287,6 +1300,36 @@
   .done-acts button { min-height: 52px; padding: 0 24px; border-radius: 14px; border: 2px solid currentColor; background: none; font-weight: 700; font-size: 17px; color: inherit; cursor: pointer; }
   .done-acts .ok { background: var(--surface); color: var(--ink); border-color: var(--surface); }
   @media (prefers-reduced-motion: no-preference) { .done-ov:not([hidden]) { animation: done-in .18s ease-out; } @keyframes done-in { from { opacity: 0; transform: scale(.97); } } }
+
+  /* ===== 2026-12-05 表示の直し ===== */
+  /* ヘッダー：時計は右上、位置情報と名前は下の段に左右で並べる（狭い画面で時計が切れていた） */
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: center; }
+  .brand { grid-column: 1; grid-row: 1 / span 2; min-width: 0; }
+  .now { display: contents; }
+  .now-time { grid-column: 2; grid-row: 1; text-align: right; }
+  .now-date { grid-column: 2; grid-row: 2; text-align: right; white-space: nowrap; }
+  .top-btns { grid-column: 1 / -1; grid-row: 3; justify-content: space-between; margin-top: 8px !important; flex-wrap: nowrap; }
+  .top-btns .me-btn { margin-top: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 「本日の実働時間」を1行で */
+  .readout-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  /* 記録の下のボタン：説明は見出しの下に1行で */
+  .fbtn { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 0; align-items: center; }
+  .fbtn svg { grid-row: 1 / span 2; }
+  .fbtn b { grid-column: 2; }
+  .fbtn small { grid-column: 2; margin-left: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* ホーム画面に入れる方法は、たたんでおく */
+  .install-box { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .install-box > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--ink-2); list-style: none; }
+  .install-box > summary::-webkit-details-marker { display: none; }
+  .install-box > summary::before { content: "▸ "; }
+  .install-box[open] > summary::before { content: "▾ "; }
+  .install-box .install { margin: 6px 0 0; padding: 0; border: 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+  /* 画面の色の切り替え */
+  .theme-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .theme-seg button { padding: 10px 4px; font-size: 14px; white-space: nowrap; }
+  /* 時刻を指定したときの位置：5つを3列で。Plus Code の入力欄 */
+  .seg.st-seg { grid-template-columns: repeat(3, 1fr); }
+  .st-plus { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -1344,7 +1387,7 @@
         <p class="geo-detail" id="geoDetail" hidden></p>
 
         <div class="readout">
-          <div class="readout-label" id="roLabel">本日の実働時間</div>
+          <div class="readout-label" id="roLabel">本日の実働</div>
           <div class="readout-value mono" id="roValue">0:00</div>
           <div class="readout-sub" id="roSub">出勤ボタンを押すと打刻と同時に位置情報を記録します。</div>
           <div class="yotei" id="yoteiBox" hidden>
@@ -1532,7 +1575,7 @@
             </button>
           </span>
         </div>
-        <p class="foot-note install" id="installNote"></p>
+        <details class="install-box"><summary>ホーム画面に入れて使うには</summary><p class="foot-note install" id="installNote"></p></details>
         <p class="foot-note gotomerge" id="mergeLink" hidden>
           <a href="./eigyo-shukei.html">届いたCSVをまとめて集計する（担当者向け）</a>
         </p>
@@ -1546,6 +1589,13 @@
         <div id="offBody"></div>
       </details>
 
+      <section class="card" id="themeCard" data-tab="set">
+        <div class="card-head"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></span><h2 class="card-title">画面の色</h2></div>
+        <div class="seg theme-seg" id="themeSeg">
+          <button data-t="light">明るい</button><button data-t="dark">暗い</button><button data-t="auto">スマホに合わせる</button>
+        </div>
+        <p class="settime-note" id="themeNote">屋外で見やすいのは「明るい」です。この端末だけの設定です。</p>
+      </section>
       <section class="card" id="moveCard" data-tab="set">
         <div class="card-head">
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg></span><h2 class="card-title">機種変更・バックアップ</h2>
@@ -1576,11 +1626,12 @@
             <div class="st-quick" id="stQuick"></div>
             <p class="settime-note" id="setTimeNote">時刻を入れてから、下の出勤・退勤ボタンを押してください。</p>
             <div class="settime-loc">
-              <span class="settime-label">現場の位置</span>
+              <span class="settime-label">訪問先の位置</span>
               <div class="seg st-seg" id="stLocSeg">
-                <button data-m="here">押した場所</button><button data-m="site">現場名から</button>
-                <button data-m="map">地図で選ぶ</button><button data-m="none">記録しない</button>
+                <button data-m="here">押した場所</button><button data-m="site">訪問先名から</button>
+                <button data-m="map">地図で選ぶ</button><button data-m="plus">Plus Code</button><button data-m="none">記録しない</button>
               </div>
+              <div class="sl-row st-plus" id="stPlusRow" hidden><input type="text" id="stPlusIn" placeholder="例: 982W+6C 廿日市市" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-primary" id="stPlusGo">読む</button></div>
               <p class="settime-note" id="stLocNote"></p>
             </div>
           </div>
@@ -1604,11 +1655,11 @@
         <button type="button" data-way="here"><b>今いる場所</b><small>訪問先に着いているとき</small></button>
         <button type="button" data-way="addr"><b>住所で探す</b><small>離れた場所からでも</small></button>
         <button type="button" data-way="map"><b>地図で選ぶ</b><small>地図をタップして指定</small></button>
-        <button type="button" data-way="plus"><b>Plus Code</b><small>「FJ4G+2V 横浜市」など</small></button>
+        <button type="button" data-way="plus"><b>Plus Code</b><small>「982W+6C 廿日市市」など</small></button>
       </div>
       <div class="sl-plus" id="slPlus" hidden>
-        <p class="sl-lead">Googleマップで場所を長押しすると出る「FJ4G+2V 横浜市」のような記号を貼り付けてください。</p>
-        <div class="sl-row"><input type="text" id="slPlusIn" placeholder="例: FJ4G+2V 横浜市" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-primary" id="slPlusGo">読み取る</button></div>
+        <p class="sl-lead">Googleマップで場所を長押しすると出る「982W+6C 廿日市市」のような記号を貼り付けてください。地名を付けなければ会社の近く（およそ50km以内）として読みます。</p>
+        <div class="sl-row"><input type="text" id="slPlusIn" placeholder="例: 982W+6C 廿日市市" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-primary" id="slPlusGo">読み取る</button></div>
       </div>
       <p class="sl-note" id="slNote" role="status"></p>
       <div class="sl-acts"><button type="button" class="btn" id="slClear" hidden>登録を消す</button><button type="button" class="btn" id="slClose">閉じる</button></div>
@@ -2010,6 +2061,7 @@
       b.setAttribute("aria-pressed", b.getAttribute("data-m") === stLocMode ? "true" : "false");
     });
     var note = $("stLocNote"), msg = "", err = false;
+    $("stPlusRow").hidden = stLocMode !== "plus";
     if (stLocMode === "here") {
       msg = "打刻ボタンを押した場所の位置を記録します。";
     } else if (stLocMode === "site") {
@@ -2024,6 +2076,9 @@
         err = true;
         msg = name ? "「" + name + "」の位置は記録にありません。「地図で選ぶ」を使ってください。" : "上の訪問先名を入れてください。";
       }
+    } else if (stLocMode === "plus") {
+      if (stLoc) msg = stLocSrc + " の位置（" + stLoc.lat + ", " + stLoc.lng + "）を使います。";
+      else { err = true; msg = "Googleマップで場所を長押しして出る記号（例: 982W+6C 廿日市市）を入れて「読む」を押してください。"; }
     } else if (stLocMode === "map") {
       if (stLoc) msg = "地図で選んだ位置（" + stLoc.lat + ", " + stLoc.lng + "）を使います。選び直すときは「地図で選ぶ」をもう一度押します。";
       else { err = true; msg = "「地図で選ぶ」を押して、訪問先の位置を選んでください。"; }
@@ -2044,13 +2099,17 @@
     stLocMode = m;
     stLoc = null; stLocSrc = "";
     renderStLoc();
+    if (m === "plus") {
+      if ($("stPlusIn").value.trim()) readStPlus();
+      else setTimeout(function () { try { $("stPlusIn").focus(); } catch (e) {} }, 50);
+    }
   }
   /* 打刻に使う位置。null なら押した場所を取る。エラーのときは error を返す。 */
   function stLocPlan() {
     if (stLocMode === "here") return null;
     if (stLocMode === "none") return { loc: null, src: "" };
     if (stLocMode === "site") renderStLoc();
-    if (!stLoc) return { error: stLocMode === "site" ? "この訪問先の位置が記録にありません。地図で選ぶか、押した場所にしてください。" : "地図で訪問先の位置を選んでください。" };
+    if (!stLoc) return { error: stLocMode === "site" ? "この訪問先の位置が記録にありません。地図で選ぶか、押した場所にしてください。" : stLocMode === "plus" ? "Plus Code を入れて「読む」を押してください。" : "地図で訪問先の位置を選んでください。" };
     return { loc: stLoc, src: stLocSrc };
   }
   function setTimeNote(msg, isErr) {
@@ -2264,8 +2323,8 @@
     });
   }
 
-  /* ---------- 現場の場所の登録（今いる場所・住所・地図・Plus Code） ----------
-     一度登録した場所は、その現場名で打刻するたびに記録（siteLoc）に付く。 */
+  /* ---------- 訪問先の場所の登録（今いる場所・住所・地図・Plus Code） ----------
+     一度登録した場所は、その訪問先名で打刻するたびに記録（siteLoc）に付く。 */
   var LS_SITES = "eigyo-timecard-sites-v1";
   var sites = readLS(LS_SITES, {}) || {};
   function hitSrc(hit) { return hit.reg ? "登録した場所から" : "過去の記録（" + hit.date.slice(5).replace("-", "/") + "）から"; }
@@ -2347,24 +2406,48 @@
     if (ref.lng + half < p.lng) p.lng -= res; else if (ref.lng - half > p.lng) p.lng += res;
     return p;
   }
-  function readPlusCode() {
-    var raw = $("slPlusIn").value.trim().toUpperCase().replace(/[＋]/g, "+").replace(/\u3000/g, " ");
-    var note = $("slNote");
-    note.classList.remove("err");
+  /* Plus Code の文字から位置を出す。done({ loc, code, label }) か done({ error })。
+     長いコードは通信なし。短いコードは後ろの地名を住所検索し、地名が無ければ会社の位置を基準にする。 */
+  function parsePlusCode(text, done) {
+    var raw = String(text || "").trim().toUpperCase().replace(/[＋]/g, "+").replace(/\u3000/g, " ");
     var m = raw.match(/^([23456789CFGHJMPQRVWX0]{2,8})\+([23456789CFGHJMPQRVWX]{0,7})\s*,?\s*(.*)$/);
-    if (!m || (m[1].length !== 8 && (m[1].length % 2 || m[2].length < 2))) { note.textContent = "記号の形が違うようです。「+」を含めて貼り付けてください。"; note.classList.add("err"); return; }
-    var code = m[1] + "+" + m[2], place = $("slPlusIn").value.trim().replace(/^\S+\s*,?\s*/, "");
-    if (m[1].length === 8) { slSave(olcDecode(code), "Plus Code " + code + " から登録", code); return; }
-    if (!place) { note.textContent = "短い記号なので、後ろに市区町村名を付けてください（例: FJ4G+2V 横浜市）。"; note.classList.add("err"); return; }
-    note.textContent = "「" + place + "」の場所を調べています…";
+    if (!m || (m[1].length !== 8 && (m[1].length % 2 || m[2].length < 2))) { done({ error: "記号の形が違うようです。「+」を含めて貼り付けてください。" }); return; }
+    var code = m[1] + "+" + m[2], place = String(text).trim().replace(/^[^+＋]*[+＋][23456789CFGHJMPQRVWXcfghjmpqrvwx]*\s*,?\s*/, "");
+    if (m[1].length === 8) { done({ loc: olcDecode(code), code: code, label: "Plus Code " + code }); return; }
+    if (!place) {
+      var ref = (bases && bases.office) || DEFAULT_OFFICE;
+      done({ loc: olcRecover(code, ref), code: code, label: "Plus Code " + code + "（会社の近く）" });
+      return;
+    }
+    done({ pending: "「" + place + "」の場所を調べています…" });
     fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&countrycodes=jp&q=" + encodeURIComponent(place))
       .then(function (r) { return r.json(); })
       .then(function (list) {
-        if (!list || !list[0]) { note.textContent = "「" + place + "」が見つかりませんでした。長い記号（例: 8Q7XFJ4G+2V）を使うか、地図で登録してください。"; note.classList.add("err"); return; }
-        var p = olcRecover(code, { lat: +list[0].lat, lng: +list[0].lon });
-        slSave(p, "Plus Code " + code + " " + place + " から登録", code + " " + place);
+        if (!list || !list[0]) { done({ error: "「" + place + "」が見つかりませんでした。長い記号（例: 8Q6J982W+6C）を使うか、地図で選んでください。" }); return; }
+        done({ loc: olcRecover(code, { lat: +list[0].lat, lng: +list[0].lon }), code: code + " " + place, label: "Plus Code " + code + " " + place });
       })
-      .catch(function () { note.textContent = "通信できませんでした。長い記号（例: 8Q7XFJ4G+2V）なら通信なしで読めます。"; note.classList.add("err"); });
+      .catch(function () { done({ error: "通信できませんでした。長い記号（例: 8Q6J982W+6C）なら通信なしで読めます。" }); });
+  }
+  function roundLoc(p) { return { lat: Math.round(p.lat * 1e6) / 1e6, lng: Math.round(p.lng * 1e6) / 1e6, acc: 0 }; }
+  function readPlusCode() {
+    var note = $("slNote");
+    note.classList.remove("err");
+    parsePlusCode($("slPlusIn").value, function (r) {
+      if (r.pending) { note.textContent = r.pending; return; }
+      if (r.error) { note.textContent = r.error; note.classList.add("err"); return; }
+      slSave(r.loc, r.label + " から登録", r.code);
+    });
+  }
+  /* 時刻を指定して打刻するときの Plus Code */
+  function readStPlus() {
+    var note = $("stLocNote");
+    parsePlusCode($("stPlusIn").value, function (r) {
+      if (stLocMode !== "plus") return;
+      if (r.pending) { note.textContent = r.pending; note.classList.remove("err"); return; }
+      if (r.error) { stLoc = null; note.textContent = r.error; note.classList.add("err"); return; }
+      stLoc = roundLoc(r.loc); stLocSrc = r.label;
+      renderStLoc();
+    });
   }
 
   /* ---------- 打刻した直後に、画面全体で「出勤しました 7:58」と知らせる ---------- */
@@ -2374,7 +2457,7 @@
     ov.setAttribute("data-kind", kind);
     $("doneTitle").textContent = kind === "out" ? "退勤しました" : "出勤しました";
     $("doneTime").textContent = clockOf(at);
-    $("doneSub").textContent = (place || "現場名なし") + (at > Date.now() + 60000 ? "・予定の時刻" : typed ? "・時刻を指定" : "");
+    $("doneSub").textContent = (place || "訪問先名なし") + (at > Date.now() + 60000 ? "・予定の時刻" : typed ? "・時刻を指定" : "");
     ov.hidden = false;
     try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
     clearTimeout(doneTimer);
@@ -2692,7 +2775,7 @@
       $("pillText").textContent = done ? "退勤済" : "未出勤";
       $("keyLabel").textContent = done ? "再出勤" : "出勤";
       $("key").setAttribute("data-kind", "in");
-      $("roLabel").textContent = "本日の実働時間";
+      $("roLabel").textContent = "本日の実働";
       $("roValue").textContent = today ? fmtHM(today.workMs) : "0:00";
       $("roSub").textContent = today
         ? "拘束 " + fmtHM(today.holdMs) + " − 休憩 " + fmtHM(today.breakMin * 60000) + " ＝ 実働 " + fmtHM(today.workMs)
@@ -2829,6 +2912,7 @@
   /* ---------- 今日の動き（時系列） ---------- */
   function timelineHTML(day) {
     var c = baseChoice(day.date);
+    /** @type {any[]} */
     var items = [{ kind: "base", main: baseStartText(c.from) }];
     day.sessions.forEach(function (r, i) {
       var prev = day.sessions[i - 1];
@@ -4001,7 +4085,7 @@
 
   function renderCrew() {
     var target = targetSession();
-    /* 出勤するまでは作業内容・作業員の欄を出さない */
+    /* 出勤するまでは業務内容・同行者の欄を出さない */
     $("crewCard").hidden = !meName || !target;
     renderPrev(target);
     $("voiceRow").hidden = !SpeechRec || !target;
@@ -5436,7 +5520,7 @@
 
   function loadTesseract() {
     if (!tessLoading) {
-      tessLoading = new Promise(function (resolve, reject) {
+      tessLoading = new Promise(/** @param {(v?: any) => void} resolve */ function (resolve, reject) {
         if (window.Tesseract) return resolve();
         var s = document.createElement("script");
         s.src = TESS_URL;
@@ -5996,6 +6080,7 @@
   $("siteLocBtn").addEventListener("click", openSl);
   /* 文字を入力している間（キーボードが出ている間）は、画面下の打刻ボタンとタブを隠して入力欄を見えるようにする */
   document.addEventListener("focusin", function (e) {
+    /** @type {any} */
     var t = e.target;
     if (t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !/^(button|checkbox|radio|file|submit)$/i.test(t.type))) && !$("dock").contains(t) && t.id !== "place" && t.id !== "newName") {
       document.body.classList.add("typing");
@@ -6012,13 +6097,15 @@
     h.classList.toggle("show", open);
     $("siteQ").setAttribute("aria-expanded", open ? "true" : "false");
   });
-  /* 現場名の入力中に押しても、入力欄が閉じて画面がずれる前に押せるようにする */
+  /* 訪問先名の入力中に押しても、入力欄が閉じて画面がずれる前に押せるようにする */
   $("siteLocBtn").addEventListener("pointerdown", function (e) { e.preventDefault(); });
   $("place").addEventListener("input", renderSiteLoc);
   Array.prototype.forEach.call($("slOv").querySelectorAll("[data-way]"), function (b) {
     b.addEventListener("click", function () { slWay(b.getAttribute("data-way")); });
   });
   $("slPlusGo").addEventListener("click", readPlusCode);
+  $("stPlusGo").addEventListener("click", readStPlus);
+  $("stPlusIn").addEventListener("keydown", function (e) { if (e.key === "Enter") readStPlus(); });
   $("slPlusIn").addEventListener("keydown", function (e) { if (e.key === "Enter") readPlusCode(); });
   $("slClose").addEventListener("click", function () { $("slOv").hidden = true; });
   $("slOv").addEventListener("click", function (e) { if (e.target === $("slOv")) $("slOv").hidden = true; });
@@ -6302,6 +6389,33 @@
     location.reload();
   }
   renderBackup();
+
+  /* 画面の色 */
+  var LS_THEME = "eigyo-timecard-theme-v1";
+  function renderTheme() {
+    var t = "light";
+    try { t = localStorage.getItem(LS_THEME) || "light"; } catch (e) {}
+    Array.prototype.forEach.call($("themeSeg").querySelectorAll("button"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-t") === t ? "true" : "false");
+    });
+  }
+  function applyTheme(t) {
+    var d = document.documentElement;
+    if (t === "auto") d.removeAttribute("data-theme"); else d.setAttribute("data-theme", t);
+    var dark = t === "dark" || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) {
+      m.removeAttribute("media"); m.setAttribute("content", dark ? "#0D1016" : "#EDEFF4");
+    });
+  }
+  Array.prototype.forEach.call($("themeSeg").querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () {
+      var t = b.getAttribute("data-t");
+      try { localStorage.setItem(LS_THEME, t); } catch (e) {}
+      applyTheme(t);
+      renderTheme();
+    });
+  });
+  renderTheme();
 
   var ua = navigator.userAgent;
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
